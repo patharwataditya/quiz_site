@@ -1,0 +1,157 @@
+<!-- templates/index.html -->
+{% extends "base.html" %}
+{% block title %}Quizzer - Master Your Knowledge{% endblock %}
+{% block content %}
+
+<!-- Hero Section -->
+<section class="card" style="text-align: center; padding: 60px 40px; background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%); border: 2px solid rgba(99, 102, 241, 0.2);">
+  <h2 style="font-size: 42px; margin-bottom: 16px; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+    Welcome to Quizzer!
+  </h2>
+  <p style="font-size: 18px; color: #64748b; max-width: 600px; margin: 0 auto 32px; line-height: 1.8;">
+    A lightweight and powerful quiz platform designed for students and educators. 
+    Test your knowledge, track your progress, and achieve your learning goals!
+  </p>
+  <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
+    <a class="btn" href="{% url 'student_register' %}" style="font-size: 16px; padding: 14px 32px;">
+      Get Started
+    </a>
+    <a class="btn secondary" href="{% url 'student_login' %}" style="font-size: 16px; padding: 14px 32px;">
+      Learn More
+    </a>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section style="margin: 48px 0 32px; text-align: center;">
+  <h2 style="font-size: 32px; margin-bottom: 40px;">Platform Features</h2>
+</section>
+
+<section class="grid">
+  <!-- Student Card -->
+  <div class="card" style="border-top: 4px solid #6366f1;">
+    <div style="text-align: center; font-size: 32px; margin-bottom: 16px; font-weight: 700; color: #6366f1;">Students</div>
+    <h3 style="text-align: center; color: #6366f1; margin-bottom: 20px;">For Students</h3>
+    <p style="color: #64748b; margin-bottom: 24px; line-height: 1.8;">
+      Register or log in to access a wide range of quizzes across multiple subjects. 
+      Track your performance and improve your scores over time.
+    </p>
+    <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 24px;">
+      <a class="btn" href="{% url 'student_register' %}">
+        Register Now
+      </a>
+      <a class="btn secondary" href="{% url 'student_login' %}">
+        Login
+      </a>
+    </div>
+    
+    {% if subjects %}
+      <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid #e2e8f0;">
+        <p style="font-weight: 600; margin-bottom: 12px; color: #1e293b;">Available Subjects:</p>
+        <ul style="list-style: none; padding: 0;">
+          {% for s in subjects %}
+            <li style="padding: 10px 16px; background: #f1f5f9; margin: 6px 0; border-radius: 8px; border-left: 3px solid #6366f1; display: flex; align-items: center; gap: 8px;">
+              <span style="font-weight: 500; color: #1e293b;">{{ s.subject_name }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% else %}
+      <div style="margin-top: 24px; padding: 16px; background: #fef3c7; border-radius: 8px; border-left: 3px solid #f59e0b;">
+        <p style="color: #92400e; margin: 0;">
+          <strong>No subjects yet</strong><br>
+          <em style="font-size: 14px;">Ask an admin to add some subjects to get started!</em>
+        </p>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Admin Card -->
+  <div class="card" style="border-top: 4px solid #8b5cf6;">
+    <div style="text-align: center; font-size: 32px; margin-bottom: 16px; font-weight: 700; color: #8b5cf6;">Admins</div>
+    <h3 style="text-align: center; color: #8b5cf6; margin-bottom: 20px;">For Admins</h3>
+    <p style="color: #64748b; margin-bottom: 24px; line-height: 1.8;">
+      Log in to manage subjects, create engaging questions, and monitor student performance. 
+      Build comprehensive quizzes to challenge your students.
+    </p>
+    <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 24px;">
+      <a class="btn" href="{% url 'admin_login' %}">
+        Admin Login
+      </a>
+    </div>
+    
+    <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid #e2e8f0;">
+      <p style="font-weight: 600; margin-bottom: 16px; color: #1e293b;">Admin Capabilities:</p>
+      <ul style="list-style: none; padding: 0;">
+        <li style="padding: 10px 0; display: flex; align-items: start; gap: 10px; color: #64748b;">
+          <span style="color: #8b5cf6; font-weight: bold; font-size: 18px;">-</span>
+          <span>Create and manage subjects</span>
+        </li>
+        <li style="padding: 10px 0; display: flex; align-items: start; gap: 10px; color: #64748b;">
+          <span style="color: #8b5cf6; font-weight: bold; font-size: 18px;">-</span>
+          <span>Add multiple-choice questions</span>
+        </li>
+        <li style="padding: 10px 0; display: flex; align-items: start; gap: 10px; color: #64748b;">
+          <span style="color: #8b5cf6; font-weight: bold; font-size: 18px;">-</span>
+          <span>View and filter all questions</span>
+        </li>
+        <li style="padding: 10px 0; display: flex; align-items: start; gap: 10px; color: #64748b;">
+          <span style="color: #8b5cf6; font-weight: bold; font-size: 18px;">-</span>
+          <span>Monitor student progress</span>
+        </li>
+      </ul>
+      
+      <div style="margin-top: 20px; padding: 16px; background: #dbeafe; border-radius: 8px; border-left: 3px solid #3b82f6;">
+        <p style="color: #1e40af; margin: 0; font-size: 14px;">
+          <strong>Default Admin Account:</strong><br>
+          Username: <code style="background: rgba(255,255,255,0.7); padding: 2px 6px; border-radius: 4px; color: #1e40af;">admin</code> | 
+          Password: <code style="background: rgba(255,255,255,0.7); padding: 2px 6px; border-radius: 4px; color: #1e40af;">admin123</code>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stats Section -->
+<section class="card" style="margin-top: 32px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(59, 130, 246, 0.1) 100%); border: 2px solid rgba(16, 185, 129, 0.2);">
+  <h3 style="text-align: center; margin-bottom: 32px; color: #1e293b;">Platform Statistics</h3>
+  <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+    <div style="text-align: center; padding: 24px;">
+      <div style="font-size: 42px; font-weight: bold; color: #6366f1; margin-bottom: 8px;">
+        {{ subjects|length }}
+      </div>
+      <div style="color: #64748b; font-size: 16px; font-weight: 500;">
+        Active Subjects
+      </div>
+    </div>
+    <div style="text-align: center; padding: 24px;">
+      <div style="font-size: 42px; font-weight: bold; color: #8b5cf6; margin-bottom: 8px;">
+        Unlimited
+      </div>
+      <div style="color: #64748b; font-size: 16px; font-weight: 500;">
+        Quizzes Available
+      </div>
+    </div>
+    <div style="text-align: center; padding: 24px;">
+      <div style="font-size: 42px; font-weight: bold; color: #10b981; margin-bottom: 8px;">
+        24/7
+      </div>
+      <div style="color: #64748b; font-size: 16px; font-weight: 500;">
+        Learning Access
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Call to Action -->
+<section class="card" style="text-align: center; margin-top: 32px; padding: 48px 32px; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: white; border: none;">
+  <h3 style="color: white; font-size: 28px; margin-bottom: 16px;">Ready to Start Learning?</h3>
+  <p style="font-size: 16px; margin-bottom: 32px; opacity: 0.95;">
+    Join thousands of students improving their knowledge every day!
+  </p>
+  <a class="btn" href="{% url 'student_register' %}" style="background: white; color: #6366f1; box-shadow: 0 4px 12px rgba(0,0,0,0.2); font-size: 16px; padding: 14px 32px;">
+    Create Free Account
+  </a>
+</section>
+
+{% endblock %}

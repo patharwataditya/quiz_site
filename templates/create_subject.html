@@ -1,0 +1,274 @@
+<!-- templates/create_subject.html -->
+{% extends "base.html" %}
+{% block title %}Create Subject - Quizzer{% endblock %}
+{% block content %}
+
+<!-- Page Header -->
+<section class="card" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%); border: 2px solid rgba(99, 102, 241, 0.2); padding: 40px; text-align: center;">
+  <div style="display: inline-block; padding: 8px 20px; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: white; border-radius: 20px; font-size: 13px; font-weight: 600; margin-bottom: 16px;">
+    ADMIN PANEL
+  </div>
+  <h2 style="font-size: 32px; margin-bottom: 12px; color: #1e293b;">
+    Create New Subject
+  </h2>
+  <p style="font-size: 16px; color: #64748b; margin-bottom: 0;">
+    Add a new subject category to organize your quiz questions
+  </p>
+</section>
+
+<!-- Two Column Layout -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+  
+  <!-- Left Column - Form -->
+  <section class="card" style="display: flex; flex-direction: column;">
+    <h3 style="margin-bottom: 24px; color: #1e293b; display: flex; align-items: center; gap: 10px;">
+      <span>Subject Details</span>
+    </h3>
+
+    <form method="post" id="createSubjectForm" style="flex: 1; display: flex; flex-direction: column;">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="flash danger" style="margin-bottom: 20px;">
+          {{ form.non_field_errors|join:" " }}
+        </div>
+      {% endif %}
+      
+      <!-- Subject Name Field -->
+      <label style="margin-bottom: 24px; flex: 1;">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px; color: #1e293b; font-weight: 700; font-size: 16px;">
+          <span>Subject Name</span>
+          <span style="color: #ef4444; font-size: 18px;">*</span>
+        </div>
+        <input 
+          type="text" 
+          name="subject_name" 
+          id="subjectName"
+          required 
+          placeholder="e.g., Mathematics, Science, History..."
+          style="margin-top: 0; font-size: 16px; padding: 16px 20px; transition: all 0.3s ease; font-weight: 500;"
+          value="{{ form.subject_name.value|default_if_none:'' }}"
+          onfocus="this.style.borderColor='#6366f1'; this.style.boxShadow='0 0 0 4px rgba(99, 102, 241, 0.1)'"
+          onblur="this.style.borderColor='#e2e8f0'; this.style.boxShadow='none'"
+          oninput="updatePreview(this.value)"
+          maxlength="50">
+        <div style="display: flex; justify-content: space-between; margin-top: 8px;">
+          <p style="margin: 0; color: #64748b; font-size: 13px;">
+            Note: Choose a clear, descriptive name
+          </p>
+          <p id="nameCharCount" style="margin: 0; color: #94a3b8; font-size: 13px; font-weight: 500;">
+            0/50
+          </p>
+        </div>
+        {% if form.subject_name.errors %}
+          <div style="color: #dc2626; font-size: 12px; margin-top: 6px;">
+            {{ form.subject_name.errors|join:', ' }}
+          </div>
+        {% endif %}
+      </label>
+
+      <!-- Guidelines -->
+      <div style="padding: 20px; background: rgba(59, 130, 246, 0.05); border-radius: 12px; border-left: 4px solid #3b82f6; margin-bottom: 24px;">
+        <h4 style="color: #1e40af; margin-bottom: 12px; font-size: 15px; font-weight: 700;">
+          Naming Guidelines
+        </h4>
+        <ul style="list-style: none; padding: 0; margin: 0;">
+          <li style="padding: 6px 0; color: #1e40af; display: flex; align-items: start; gap: 8px; border: none; font-size: 13px; line-height: 1.6;">
+            <span style="font-weight: bold;">-</span>
+            <span>Use clear, standard subject names</span>
+          </li>
+          <li style="padding: 6px 0; color: #1e40af; display: flex; align-items: start; gap: 8px; border: none; font-size: 13px; line-height: 1.6;">
+            <span style="font-weight: bold;">-</span>
+            <span>Keep names concise and descriptive</span>
+          </li>
+          <li style="padding: 6px 0; color: #1e40af; display: flex; align-items: start; gap: 8px; border: none; font-size: 13px; line-height: 1.6;">
+            <span style="font-weight: bold;">-</span>
+            <span>Avoid special characters or numbers</span>
+          </li>
+          <li style="padding: 6px 0; color: #1e40af; display: flex; align-items: start; gap: 8px; border: none; font-size: 13px; line-height: 1.6;">
+            <span style="font-weight: bold;">-</span>
+            <span>Use proper capitalization</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Action Buttons -->
+      <div style="display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; padding-top: 20px; border-top: 2px solid #e2e8f0; margin-top: auto;">
+        <a 
+          href="{% url 'admin_dashboard' %}" 
+          class="btn secondary" 
+          style="padding: 14px 28px; font-size: 15px; margin: 0; display: flex; align-items: center; gap: 8px;">
+          <span>Cancel</span>
+        </a>
+        <button 
+          class="btn" 
+          type="submit" 
+          style="padding: 14px 28px; font-size: 15px; margin: 0; display: flex; align-items: center; gap: 8px;">
+          <span>Create Subject</span>
+        </button>
+      </div>
+
+    </form>
+  </section>
+
+  <!-- Right Column - Preview & Suggestions -->
+  <div style="display: flex; flex-direction: column; gap: 24px;">
+    
+    <!-- Preview Card -->
+    <section class="card" style="background: rgba(99, 102, 241, 0.03); border: 2px dashed rgba(99, 102, 241, 0.3);">
+      <h3 style="margin-bottom: 16px; color: #1e293b; display: flex; align-items: center; gap: 10px;">
+        <span>Subject Preview</span>
+      </h3>
+      <p style="color: #64748b; font-size: 14px; margin-bottom: 20px;">
+        This is how your subject will appear in the system
+      </p>
+      <div id="subjectPreview" style="padding: 24px; background: white; border-radius: 12px; border: 2px solid #e2e8f0;">
+        <div style="display: flex; align-items: center; gap: 16px;">
+          <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3); flex-shrink: 0; color: white; font-weight: 700; font-size: 18px; letter-spacing: 1px;">
+            SUB
+          </div>
+          <div style="flex: 1; min-width: 0;">
+            <div id="previewName" style="font-weight: 700; font-size: 18px; color: #1e293b; margin-bottom: 4px; word-break: break-word;">
+              Subject Name
+            </div>
+            <div style="font-size: 13px; color: #64748b;">
+              New Subject Category
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Popular Subjects Suggestions -->
+    <section class="card" style="background: rgba(16, 185, 129, 0.03); border: 2px solid rgba(16, 185, 129, 0.2);">
+      <h3 style="margin-bottom: 16px; color: #1e293b; display: flex; align-items: center; gap: 10px;">
+        <span>Popular Subjects</span>
+      </h3>
+      <p style="color: #64748b; font-size: 14px; margin-bottom: 16px;">
+        Click on any suggestion to use it as your subject name
+      </p>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+        <button type="button" onclick="useSubjectName('Mathematics')" class="suggestion-btn" style="padding: 8px 16px; background: white; border: 2px solid #e2e8f0; border-radius: 20px; font-size: 14px; font-weight: 600; color: #1e293b; cursor: pointer; transition: all 0.3s ease;">
+          Mathematics
+        </button>
+        <button type="button" onclick="useSubjectName('Science')" class="suggestion-btn" style="padding: 8px 16px; background: white; border: 2px solid #e2e8f0; border-radius: 20px; font-size: 14px; font-weight: 600; color: #1e293b; cursor: pointer; transition: all 0.3s ease;">
+          Science
+        </button>
+        <button type="button" onclick="useSubjectName('English')" class="suggestion-btn" style="padding: 8px 16px; background: white; border: 2px solid #e2e8f0; border-radius: 20px; font-size: 14px; font-weight: 600; color: #1e293b; cursor: pointer; transition: all 0.3s ease;">
+          English
+        </button>
+        <button type="button" onclick="useSubjectName('History')" class="suggestion-btn" style="padding: 8px 16px; background: white; border: 2px solid #e2e8f0; border-radius: 20px; font-size: 14px; font-weight: 600; color: #1e293b; cursor: pointer; transition: all 0.3s ease;">
+          History
+        </button>
+        <button type="button" onclick="useSubjectName('Geography')" class="suggestion-btn" style="padding: 8px 16px; background: white; border: 2px solid #e2e8f0; border-radius: 20px; font-size: 14px; font-weight: 600; color: #1e293b; cursor: pointer; transition: all 0.3s ease;">
+          Geography
+        </button>
+        <button type="button" onclick="useSubjectName('Physics')" class="suggestion-btn" style="padding: 8px 16px; background: white; border: 2px solid #e2e8f0; border-radius: 20px; font-size: 14px; font-weight: 600; color: #1e293b; cursor: pointer; transition: all 0.3s ease;">
+          Physics
+        </button>
+        <button type="button" onclick="useSubjectName('Chemistry')" class="suggestion-btn" style="padding: 8px 16px; background: white; border: 2px solid #e2e8f0; border-radius: 20px; font-size: 14px; font-weight: 600; color: #1e293b; cursor: pointer; transition: all 0.3s ease;">
+          Chemistry
+        </button>
+        <button type="button" onclick="useSubjectName('Biology')" class="suggestion-btn" style="padding: 8px 16px; background: white; border: 2px solid #e2e8f0; border-radius: 20px; font-size: 14px; font-weight: 600; color: #1e293b; cursor: pointer; transition: all 0.3s ease;">
+          Biology
+        </button>
+        <button type="button" onclick="useSubjectName('Computer Science')" class="suggestion-btn" style="padding: 8px 16px; background: white; border: 2px solid #e2e8f0; border-radius: 20px; font-size: 14px; font-weight: 600; color: #1e293b; cursor: pointer; transition: all 0.3s ease;">
+          Computer Science
+        </button>
+        <button type="button" onclick="useSubjectName('Economics')" class="suggestion-btn" style="padding: 8px 16px; background: white; border: 2px solid #e2e8f0; border-radius: 20px; font-size: 14px; font-weight: 600; color: #1e293b; cursor: pointer; transition: all 0.3s ease;">
+          Economics
+        </button>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<style>
+.suggestion-btn:hover {
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%) !important;
+  color: white !important;
+  border-color: transparent !important;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+}
+</style>
+
+<script>
+function updatePreview(value) {
+  const previewName = document.getElementById('previewName');
+  const charCount = document.getElementById('nameCharCount');
+  const length = value.length;
+  
+  // Update character count
+  charCount.textContent = `${length}/50`;
+  if (length > 40) {
+    charCount.style.color = '#ef4444';
+  } else if (length > 30) {
+    charCount.style.color = '#f59e0b';
+  } else {
+    charCount.style.color = '#94a3b8';
+  }
+  
+  // Update preview
+  if (value.trim()) {
+    previewName.textContent = value;
+    previewName.style.color = '#1e293b';
+  } else {
+    previewName.textContent = 'Subject Name';
+    previewName.style.color = '#94a3b8';
+  }
+}
+
+function useSubjectName(name) {
+  const input = document.getElementById('subjectName');
+  input.value = name;
+  updatePreview(name);
+  input.focus();
+  
+  // Add visual feedback
+  input.style.borderColor = '#10b981';
+  input.style.boxShadow = '0 0 0 4px rgba(16, 185, 129, 0.1)';
+  setTimeout(() => {
+    input.style.borderColor = '#e2e8f0';
+    input.style.boxShadow = 'none';
+  }, 1000);
+}
+
+// Form validation
+document.getElementById('createSubjectForm').addEventListener('submit', function(e) {
+  const subjectName = document.getElementById('subjectName').value.trim();
+  
+  if (!subjectName) {
+    e.preventDefault();
+    alert('Please enter a subject name!');
+    document.getElementById('subjectName').focus();
+    return false;
+  }
+  
+  if (subjectName.length < 2) {
+    e.preventDefault();
+    alert('Subject name must be at least 2 characters long!');
+    document.getElementById('subjectName').focus();
+    return false;
+  }
+  
+  // Confirm submission
+  const confirmed = confirm(`Create "${subjectName}" as a new subject?\n\nYou can add questions to this subject after creating it.`);
+  
+  if (!confirmed) {
+    e.preventDefault();
+    return false;
+  }
+});
+
+// Auto-focus on load
+document.addEventListener('DOMContentLoaded', function() {
+  const subjectInput = document.getElementById('subjectName');
+  if (subjectInput) {
+    subjectInput.focus();
+    updatePreview(subjectInput.value || '');
+  }
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,41 @@
+question_id,subject_id,question_text,option_a,option_b,option_c,option_d,correct_option
+1,1,What is the output of print(type([])) in Python?,<class 'list'>,<class 'tuple'>,<class 'dict'>,<class 'set'>,A
+2,1,Which of the following is used to define a function in Python?,def,function,define,func,A
+3,1,What does lambda in Python represent?,A loop,A data type,An anonymous function,A class,C
+4,1,Which method is used to remove whitespace from both ends of a string?,trim(),strip(),clean(),remove(),B
+5,1,"What is the result of bool(""False"")?",False,True,None,Error,B
+6,1,Which of the following is NOT a valid variable name in Python?,_var,2var,var2,my_var,B
+7,1,How do you start a block of code in Python?,Using curly braces {},Using parentheses (),Using indentation,Using keywords like begin,C
+8,1,What will 3 * 'ab' return?,ababab,3ab,abab,Error,A
+9,1,Which module is used for regular expressions in Python?,regex,re,pyregex,reg,B
+10,1,What is the output of print(2 ** 3 ** 2)?,64,512,12,256,B
+11,2,Which keyword is used to create a class in Java?,class,Class,def,struct,A
+12,2,What is the entry point of a Java program?,main() method,start() method,init() method,run() method,A
+13,2,Which of these is NOT a primitive data type in Java?,int,float,boolean,String,D
+14,2,What is the correct way to create an object in Java?,MyClass obj = new MyClass();,MyClass obj = MyClass();,obj = new MyClass();,MyClass obj;,A
+15,2,Which access modifier allows access only within the same package?,private,protected,public,Default (no modifier),D
+16,2,What is the output of System.out.println(10 == 10.0);?,false,true,Compilation error,Runtime error,B
+17,2,Which keyword is used to inherit a class in Java?,inherits,extends,implements,super,B
+18,2,What is the size of int in Java?,2 bytes,4 bytes,8 bytes,Depends on system,B
+19,2,Which of the following is used to handle exceptions in Java?,try-catch,do-catch,try-handle,catch-try,A
+20,2,What does JVM stand for?,Java Virtual Machine,Java Verified Model,Java Variable Mechanism,Java Vector Method,A
+21,3,Which header file is needed for cout and cin?,<stdio.h>,<iostream>,<conio.h>,<stdlib.h>,B
+22,3,What is the correct syntax to return 0 from the main() function?,return 0;,exit(0);,return;,stop(0);,A
+23,3,Which operator is used to access members of a class through a pointer?,,->,*,,C
+24,3,What is used to define a macro in C++?,#define,#macro,const,#include,A
+25,3,Which of the following is a valid comment in C++?,/* comment */,// comment,Both A and B,<!-- comment -->,C
+26,3,What is the default access specifier in a C++ class?,public,protected,private,global,C
+27,3,Which function is automatically called when an object is created?,Constructor,Destructor,Overloader,Initializer,A
+28,3,Which operator is used for dynamic memory allocation?,malloc,new,alloc,create,B
+29,3,What is the size of char in C++?,1 byte,2 bytes,4 bytes,8 bytes,A
+30,3,Which of the following is NOT a C++ keyword?,virtual,friend,namespace,property,D
+31,4,What does HTML stand for?,Hyper Text Markup Language,High Tech Modern Language,Hyperlinks and Text Markup Language,Home Tool Markup Language,A
+32,4,Which tag is used to define a hyperlink?,<link>,<a>,<href>,<url>,B
+33,4,Which tag is used to define an image?,<img>,<image>,<pic>,<photo>,A
+34,4,Which attribute specifies the URL of the linked resource?,src,href,link,url,B
+35,4,Which tag is used to define a paragraph?,<p>,<para>,<text>,<pg>,A
+36,4,Where is the <title> tag placed in an HTML document?,Inside <body>,Inside <head>,Outside <html>,Anywhere,B
+37,4,Which tag is used to create a numbered list?,<ul>,<ol>,<dl>,<list>,B
+38,4,Which attribute is used to open a link in a new tab?,target="_blank",target="_self",new="true",open="new",A
+39,4,Which tag is used to define a table row?,<td>,<tr>,<th>,<table>,B
+40,4,Which of the following is the correct way to write a comment in HTML?,// comment,<!-- comment -->,/* comment */,<! comment>,B

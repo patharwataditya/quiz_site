@@ -1,0 +1,213 @@
+<!-- templates/admin_login.html -->
+{% extends "base.html" %}
+{% block title %}Admin Login - Quizzer{% endblock %}
+{% block content %}
+
+<!-- Admin Login Container -->
+<div style="min-height: 70vh; display: flex; align-items: center; justify-content: center; padding: 40px 20px;">
+  <div style="width: 100%; max-width: 480px;">
+    
+    <!-- Admin Login Card -->
+    <section class="card" style="padding: 48px 40px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15); border: 2px solid rgba(139, 92, 246, 0.2); background: linear-gradient(to bottom, rgba(139, 92, 246, 0.02) 0%, white 100%);">
+      
+      <!-- Header -->
+      <div style="text-align: center; margin-bottom: 40px;">
+        <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; box-shadow: 0 8px 24px rgba(139, 92, 246, 0.4); position: relative;">
+          <span style="font-size: 24px; color: white; font-weight: 700; letter-spacing: 1px;">AD</span>
+          <div style="position: absolute; top: -5px; right: -5px; width: 24px; height: 24px; background: linear-gradient(135deg, #10b981 0%, #059669 100%); border-radius: 50%; border: 3px solid white; display: flex; align-items: center; justify-content: center; font-size: 11px; color: white; font-weight: 600;">
+            IT
+          </div>
+        </div>
+        <h2 style="font-size: 28px; margin-bottom: 8px; color: #1e293b; background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+          Admin Portal
+        </h2>
+        <p style="color: #64748b; font-size: 15px; margin: 0;">
+          Secure access for administrators only
+        </p>
+      </div>
+
+      <!-- Security Notice -->
+      <div style="background: rgba(139, 92, 246, 0.1); border-left: 4px solid #8b5cf6; padding: 16px; border-radius: 8px; margin-bottom: 32px;">
+        <div style="display: flex; align-items: start; gap: 12px;">
+          <div>
+            <strong style="color: #8b5cf6; font-size: 14px; display: block; margin-bottom: 4px;">Restricted Area</strong>
+            <p style="margin: 0; color: #64748b; font-size: 13px; line-height: 1.5;">
+              Only authorized personnel with valid admin credentials can access this portal.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Login Form -->
+      <form method="post" id="adminLoginForm" style="margin-bottom: 0;">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="flash danger" style="margin-bottom: 20px;">
+            {{ form.non_field_errors|join:" " }}
+          </div>
+        {% endif %}
+        
+        <!-- Username Field -->
+        <label style="margin-bottom: 24px;">
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: #1e293b; font-weight: 600; font-size: 14px;">
+            <span>Admin Username</span>
+          </div>
+          <input 
+            type="text" 
+            name="username" 
+            required 
+            placeholder="Enter admin username"
+            autocomplete="username"
+            value="{{ form.username.value|default_if_none:'' }}"
+            style="margin-top: 0; font-size: 15px; padding: 14px 16px; transition: all 0.3s ease;"
+            onfocus="this.style.borderColor='#8b5cf6'; this.style.boxShadow='0 0 0 3px rgba(139, 92, 246, 0.1)'"
+            onblur="this.style.borderColor='#e2e8f0'; this.style.boxShadow='none'">
+          {% if form.username.errors %}
+            <div style="color: #dc2626; font-size: 12px; margin-top: 6px;">
+              {{ form.username.errors|join:", " }}
+            </div>
+          {% endif %}
+        </label>
+
+        <!-- Password Field -->
+        <label style="margin-bottom: 32px;">
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: #1e293b; font-weight: 600; font-size: 14px;">
+            <span>Admin Password</span>
+          </div>
+          <div style="position: relative;">
+            <input 
+              type="password" 
+              name="password" 
+              id="adminPassword"
+              required 
+              placeholder="Enter admin password"
+              autocomplete="current-password"
+              style="margin-top: 0; font-size: 15px; padding: 14px 16px; padding-right: 50px; transition: all 0.3s ease;"
+              onfocus="this.style.borderColor='#8b5cf6'; this.style.boxShadow='0 0 0 3px rgba(139, 92, 246, 0.1)'"
+              onblur="this.style.borderColor='#e2e8f0'; this.style.boxShadow='none'">
+            <button 
+              type="button"
+              onclick="toggleAdminPassword()"
+              style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 20px; padding: 4px 8px; opacity: 0.6; transition: opacity 0.3s;"
+              onmouseover="this.style.opacity='1'"
+              onmouseout="this.style.opacity='0.6'">
+              <span id="adminEyeIcon">Show</span>
+            </button>
+          </div>
+          {% if form.password.errors %}
+            <div style="color: #dc2626; font-size: 12px; margin-top: 6px;">
+              {{ form.password.errors|join:', ' }}
+            </div>
+          {% endif %}
+        </label>
+
+        <!-- Remember Me -->
+        <div style="margin-bottom: 28px;">
+          <label style="display: flex; align-items: center; gap: 8px; margin: 0; cursor: pointer;">
+            <input type="checkbox" name="remember" style="width: auto; cursor: pointer; accent-color: #8b5cf6;">
+            <span style="font-size: 14px; color: #64748b;">Keep me logged in on this device</span>
+          </label>
+        </div>
+
+        <!-- Submit Button -->
+        <button 
+          class="btn" 
+          type="submit" 
+          style="width: 100%; padding: 16px; font-size: 16px; font-weight: 700; margin: 0; display: flex; align-items: center; justify-content: center; gap: 10px; letter-spacing: 0.5px; background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);">
+          <span>Access Admin Dashboard</span>
+        </button>
+      </form>
+
+      <!-- Default Credentials Info -->
+      <div style="margin-top: 32px; padding: 20px; background: rgba(59, 130, 246, 0.05); border-radius: 12px; border: 1px solid rgba(59, 130, 246, 0.2);">
+        <div style="display: flex; align-items: start; gap: 12px;">
+          <div>
+            <strong style="color: #3b82f6; font-size: 14px; display: block; margin-bottom: 8px;">
+              First Time Login?
+            </strong>
+            <p style="margin: 0 0 12px; color: #64748b; font-size: 13px; line-height: 1.6;">
+              Use the default administrator credentials:
+            </p>
+            <div style="background: white; padding: 12px 16px; border-radius: 8px; border: 1px solid #e2e8f0;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <span style="color: #64748b; font-size: 13px;">Username:</span>
+                <code style="background: #f1f5f9; padding: 4px 10px; border-radius: 6px; color: #3b82f6; font-weight: 600; font-size: 13px;">admin</code>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="color: #64748b; font-size: 13px;">Password:</span>
+                <code style="background: #f1f5f9; padding: 4px 10px; border-radius: 6px; color: #3b82f6; font-weight: 600; font-size: 13px;">admin123</code>
+              </div>
+            </div>
+            <p style="margin: 12px 0 0; color: #ef4444; font-size: 12px; line-height: 1.5;">
+              <strong>Security Notice:</strong> Change default credentials immediately after first login!
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Student Portal Link -->
+    <div style="text-align: center; margin-top: 24px; padding: 20px; background: rgba(99, 102, 241, 0.05); border-radius: 12px; border: 1px solid rgba(99, 102, 241, 0.1);">
+      <p style="margin: 0 0 12px; color: #64748b; font-size: 14px;">
+        <span style="font-size: 14px; font-weight: 600; color: #6366f1;">Students</span><br>
+        <strong style="color: #1e293b;">Not an administrator?</strong>
+      </p>
+      <a href="{% url 'student_login' %}" style="color: #6366f1; font-weight: 600; text-decoration: none; font-size: 14px;">
+        Go to Student Login
+      </a>
+    </div>
+
+    <!-- Back to Home -->
+    <div style="text-align: center; margin-top: 20px;">
+      <a href="{% url 'index' %}" style="color: #8b5cf6; font-size: 14px; font-weight: 500; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+        <span>Back to Home</span>
+      </a>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function toggleAdminPassword() {
+  const passwordField = document.getElementById('adminPassword');
+  const eyeIcon = document.getElementById('adminEyeIcon');
+  
+  if (passwordField.type === 'password') {
+    passwordField.type = 'text';
+    eyeIcon.textContent = 'Hide';
+  } else {
+    passwordField.type = 'password';
+    eyeIcon.textContent = 'Show';
+  }
+}
+
+// Add enter key support
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.getElementById('adminLoginForm');
+  const inputs = form.querySelectorAll('input');
+  
+  inputs.forEach((input, index) => {
+    input.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter' && index < inputs.length - 1) {
+        e.preventDefault();
+        inputs[index + 1].focus();
+      }
+    });
+  });
+
+  // Add security animation
+  const securityIcon = document.querySelector('.card > div:first-child > div:first-child');
+  if (securityIcon) {
+    setInterval(() => {
+      securityIcon.style.transform = 'scale(1.05)';
+      setTimeout(() => {
+        securityIcon.style.transform = 'scale(1)';
+      }, 200);
+    }, 3000);
+    securityIcon.style.transition = 'transform 0.2s ease';
+  }
+});
+</script>
+
+{% endblock %}

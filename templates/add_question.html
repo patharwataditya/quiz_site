@@ -1,0 +1,431 @@
+<!-- templates/add_question.html -->
+{% extends "base.html" %}
+{% block title %}Add Question - Quizzer{% endblock %}
+{% block content %}
+
+<!-- Page Header -->
+<section class="card" style="background: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(236, 72, 153, 0.1) 100%); border: 2px solid rgba(139, 92, 246, 0.2); padding: 32px; text-align: center;">
+  <div style="display: inline-block; padding: 8px 20px; background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%); color: white; border-radius: 20px; font-size: 13px; font-weight: 600; margin-bottom: 16px;">
+     ADMIN PANEL
+  </div>
+  <h2 style="font-size: 32px; margin-bottom: 12px; color: #1e293b;">
+    Add New Question
+  </h2>
+  <p style="font-size: 16px; color: #64748b; margin-bottom: 0;">
+    Create a new multiple-choice question for your quizzes
+  </p>
+</section>
+
+<!-- Instructions Card -->
+<section class="card" style="border-left: 4px solid #3b82f6; background: #dbeafe; margin-bottom: 24px;">
+  <div style="display: flex; align-items: start; gap: 16px;">
+    <div style="font-size: 16px; font-weight: 700; color: #1e40af;">TIP</div>
+    <div>
+      <h3 style="color: #1e40af; margin-bottom: 12px; font-size: 18px;">Question Guidelines</h3>
+      <ul style="list-style: none; padding: 0; margin: 0;">
+        <li style="padding: 6px 0; color: #1e40af; display: flex; align-items: center; gap: 8px; border: none;">
+          <span style="font-weight: bold;">-</span>
+          <span>Write clear and unambiguous questions</span>
+        </li>
+        <li style="padding: 6px 0; color: #1e40af; display: flex; align-items: center; gap: 8px; border: none;">
+          <span style="font-weight: bold;">-</span>
+          <span>Provide four distinct answer options (A, B, C, D)</span>
+        </li>
+        <li style="padding: 6px 0; color: #1e40af; display: flex; align-items: center; gap: 8px; border: none;">
+          <span style="font-weight: bold;">-</span>
+          <span>Mark only one option as the correct answer</span>
+        </li>
+        <li style="padding: 6px 0; color: #1e40af; display: flex; align-items: center; gap: 8px; border: none;">
+          <span style="font-weight: bold;">-</span>
+          <span>Review all fields before submitting</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Add Question Form -->
+<section class="card" style="max-width: 900px; margin: 0 auto;">
+  <form method="post" id="addQuestionForm">
+    {% csrf_token %}
+    {% if form.errors %}
+      <div class="flash danger" style="margin-bottom: 20px;">
+        <ul style="margin: 0; padding-left: 20px;">
+          {% for field, errors in form.errors.items %}
+            {% for error in errors %}
+              <li>{{ field|capfirst }}: {{ error }}</li>
+            {% endfor %}
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+    
+    <!-- Subject Selection -->
+    <div style="margin-bottom: 32px; padding: 24px; background: #f8fafc; border-radius: 12px; border: 2px solid #e2e8f0;">
+      <label style="margin: 0;">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px; color: #1e293b; font-weight: 700; font-size: 16px;">
+          <span>Select Subject</span>
+          <span style="color: #ef4444; font-size: 18px;">*</span>
+        </div>
+        <select 
+          name="subject" 
+          required
+          style="margin-top: 0; font-size: 15px; padding: 14px 16px; cursor: pointer; transition: all 0.3s ease;"
+          onfocus="this.style.borderColor='#8b5cf6'; this.style.boxShadow='0 0 0 3px rgba(139, 92, 246, 0.1)'"
+          onblur="this.style.borderColor='#e2e8f0'; this.style.boxShadow='none'">
+          <option value="" disabled {% if not form.subject.value %}selected{% endif %}>Choose a subject for this question</option>
+          {% for s in subjects %}
+            <option value="{{ s.subject_id }}" {% if form.subject.value|stringformat:"s" == s.subject_id|stringformat:"s" %}selected{% endif %}>
+              {{ s.subject_name }}
+            </option>
+          {% endfor %}
+        </select>
+        <p style="margin: 8px 0 0; color: #64748b; font-size: 13px;">
+          Note: Select the subject category this question belongs to
+        </p>
+        {% if form.subject.errors %}
+          <div style="color: #dc2626; font-size: 12px; margin-top: 6px;">
+            {{ form.subject.errors|join:', ' }}
+          </div>
+        {% endif %}
+      </label>
+    </div>
+
+    <!-- Question Text -->
+    <div style="margin-bottom: 32px;">
+      <label style="margin: 0;">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px; color: #1e293b; font-weight: 700; font-size: 16px;">
+          <span>Question Text</span>
+          <span style="color: #ef4444; font-size: 18px;">*</span>
+        </div>
+        <textarea 
+          name="question_text" 
+          required
+          rows="4"
+          placeholder="Type your question here... (e.g., What is the capital of France?)"
+          style="margin-top: 0; font-size: 15px; padding: 14px 16px; line-height: 1.6; resize: vertical; transition: all 0.3s ease;"
+          onfocus="this.style.borderColor='#8b5cf6'; this.style.boxShadow='0 0 0 3px rgba(139, 92, 246, 0.1)'; updateCharCount(this)"
+          onblur="this.style.borderColor='#e2e8f0'; this.style.boxShadow='none'"
+          oninput="updateCharCount(this)">{{ form.question_text.value|default_if_none:'' }}</textarea>
+        <div style="display: flex; justify-content: space-between; margin-top: 8px;">
+          <p style="margin: 0; color: #64748b; font-size: 13px;">
+            Note: Write a clear, specific question
+          </p>
+          <p id="charCount" style="margin: 0; color: #94a3b8; font-size: 13px; font-weight: 500;">
+            0 characters
+          </p>
+        </div>
+        {% if form.question_text.errors %}
+          <div style="color: #dc2626; font-size: 12px; margin-top: 6px;">
+            {{ form.question_text.errors|join:', ' }}
+          </div>
+        {% endif %}
+      </label>
+    </div>
+
+    <!-- Answer Options -->
+    <div style="margin-bottom: 32px;">
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px; color: #1e293b; font-weight: 700; font-size: 16px;">
+        <span>Answer Options</span>
+        <span style="color: #ef4444; font-size: 18px;">*</span>
+      </div>
+      <p style="margin: 0 0 20px; color: #64748b; font-size: 14px;">
+        Provide four possible answers for students to choose from
+      </p>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+        <!-- Option A -->
+        <label style="margin: 0;">
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: #1e293b; font-weight: 600; font-size: 14px;">
+            <div style="width: 32px; height: 32px; background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 16px; box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);">
+              A
+            </div>
+            <span>Option A</span>
+          </div>
+          <input 
+            type="text"
+            name="option_a" 
+            required
+            placeholder="Enter option A"
+            style="margin-top: 0; font-size: 14px; padding: 12px 14px; transition: all 0.3s ease;"
+            value="{{ form.option_a.value|default_if_none:'' }}"
+            onfocus="this.style.borderColor='#6366f1'; this.style.boxShadow='0 0 0 3px rgba(99, 102, 241, 0.1)'"
+            onblur="this.style.borderColor='#e2e8f0'; this.style.boxShadow='none'">
+          {% if form.option_a.errors %}
+            <div style="color: #dc2626; font-size: 12px; margin-top: 6px;">
+              {{ form.option_a.errors|join:', ' }}
+            </div>
+          {% endif %}
+        </label>
+
+        <!-- Option B -->
+        <label style="margin: 0;">
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: #1e293b; font-weight: 600; font-size: 14px;">
+            <div style="width: 32px; height: 32px; background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 16px; box-shadow: 0 2px 8px rgba(139, 92, 246, 0.3);">
+              B
+            </div>
+            <span>Option B</span>
+          </div>
+          <input 
+            type="text"
+            name="option_b" 
+            required
+            placeholder="Enter option B"
+            style="margin-top: 0; font-size: 14px; padding: 12px 14px; transition: all 0.3s ease;"
+            value="{{ form.option_b.value|default_if_none:'' }}"
+            onfocus="this.style.borderColor='#8b5cf6'; this.style.boxShadow='0 0 0 3px rgba(139, 92, 246, 0.1)'"
+            onblur="this.style.borderColor='#e2e8f0'; this.style.boxShadow='none'">
+          {% if form.option_b.errors %}
+            <div style="color: #dc2626; font-size: 12px; margin-top: 6px;">
+              {{ form.option_b.errors|join:', ' }}
+            </div>
+          {% endif %}
+        </label>
+
+        <!-- Option C -->
+        <label style="margin: 0;">
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: #1e293b; font-weight: 600; font-size: 14px;">
+            <div style="width: 32px; height: 32px; background: linear-gradient(135deg, #ec4899 0%, #db2777 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 16px; box-shadow: 0 2px 8px rgba(236, 72, 153, 0.3);">
+              C
+            </div>
+            <span>Option C</span>
+          </div>
+          <input 
+            type="text"
+            name="option_c" 
+            required
+            placeholder="Enter option C"
+            style="margin-top: 0; font-size: 14px; padding: 12px 14px; transition: all 0.3s ease;"
+            value="{{ form.option_c.value|default_if_none:'' }}"
+            onfocus="this.style.borderColor='#ec4899'; this.style.boxShadow='0 0 0 3px rgba(236, 72, 153, 0.1)'"
+            onblur="this.style.borderColor='#e2e8f0'; this.style.boxShadow='none'">
+          {% if form.option_c.errors %}
+            <div style="color: #dc2626; font-size: 12px; margin-top: 6px;">
+              {{ form.option_c.errors|join:', ' }}
+            </div>
+          {% endif %}
+        </label>
+
+        <!-- Option D -->
+        <label style="margin: 0;">
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: #1e293b; font-weight: 600; font-size: 14px;">
+            <div style="width: 32px; height: 32px; background: linear-gradient(135deg, #10b981 0%, #059669 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 16px; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);">
+              D
+            </div>
+            <span>Option D</span>
+          </div>
+          <input 
+            type="text"
+            name="option_d" 
+            required
+            placeholder="Enter option D"
+            style="margin-top: 0; font-size: 14px; padding: 12px 14px; transition: all 0.3s ease;"
+            value="{{ form.option_d.value|default_if_none:'' }}"
+            onfocus="this.style.borderColor='#10b981'; this.style.boxShadow='0 0 0 3px rgba(16, 185, 129, 0.1)'"
+            onblur="this.style.borderColor='#e2e8f0'; this.style.boxShadow='none'">
+          {% if form.option_d.errors %}
+            <div style="color: #dc2626; font-size: 12px; margin-top: 6px;">
+              {{ form.option_d.errors|join:', ' }}
+            </div>
+          {% endif %}
+        </label>
+      </div>
+    </div>
+
+    <!-- Correct Answer -->
+    <div style="margin-bottom: 32px; padding: 24px; background: rgba(16, 185, 129, 0.05); border-radius: 12px; border: 2px solid rgba(16, 185, 129, 0.2);">
+      <label style="margin: 0;">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px; color: #1e293b; font-weight: 700; font-size: 16px;">
+          <span>Correct Answer</span>
+          <span style="color: #ef4444; font-size: 18px;">*</span>
+        </div>
+        <select 
+          name="correct_option" 
+          required
+          style="margin-top: 0; font-size: 15px; padding: 14px 16px; cursor: pointer; transition: all 0.3s ease; border-color: #10b981;"
+          onfocus="this.style.borderColor='#10b981'; this.style.boxShadow='0 0 0 3px rgba(16, 185, 129, 0.1)'"
+          onblur="this.style.borderColor='#10b981'; this.style.boxShadow='none'">
+          <option value="" disabled {% if not form.correct_option.value %}selected{% endif %}>Select the correct answer</option>
+          <option value="A" {% if form.correct_option.value == 'A' %}selected{% endif %}>A - Option A</option>
+          <option value="B" {% if form.correct_option.value == 'B' %}selected{% endif %}>B - Option B</option>
+          <option value="C" {% if form.correct_option.value == 'C' %}selected{% endif %}>C - Option C</option>
+          <option value="D" {% if form.correct_option.value == 'D' %}selected{% endif %}>D - Option D</option>
+        </select>
+        <p style="margin: 8px 0 0; color: #059669; font-size: 13px; font-weight: 500;">
+          Note: Choose the option that should be marked as correct
+        </p>
+        {% if form.correct_option.errors %}
+          <div style="color: #dc2626; font-size: 12px; margin-top: 6px;">
+            {{ form.correct_option.errors|join:', ' }}
+          </div>
+        {% endif %}
+      </label>
+    </div>
+
+    <!-- Action Buttons -->
+    <div style="display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; padding-top: 24px; border-top: 2px solid #e2e8f0;">
+      <a 
+        href="{% url 'admin_dashboard' %}" 
+        class="btn secondary" 
+        style="padding: 14px 28px; font-size: 15px; margin: 0; display: flex; align-items: center; gap: 8px;">
+        <span>Cancel</span>
+      </a>
+      <button 
+        class="btn" 
+        type="submit" 
+        style="padding: 14px 28px; font-size: 15px; margin: 0; display: flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #10b981 0%, #059669 100%); box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);">
+        <span>Add Question</span>
+      </button>
+    </div>
+
+  </form>
+</section>
+
+<!-- Preview Card (Optional) -->
+<section class="card" style="max-width: 900px; margin: 32px auto; background: rgba(99, 102, 241, 0.03); border: 2px dashed rgba(99, 102, 241, 0.3);">
+  <h3 style="margin-bottom: 16px; color: #1e293b; display: flex; align-items: center; gap: 10px;">
+    <span>Question Preview</span>
+  </h3>
+  <p style="color: #64748b; font-size: 14px; margin-bottom: 20px;">
+    This is how your question will appear to students taking the quiz
+  </p>
+  <div id="questionPreview" style="padding: 24px; background: white; border-radius: 12px; border: 2px solid #e2e8f0; min-height: 200px;">
+    <p style="color: #94a3b8; text-align: center; padding: 40px 20px; font-style: italic;">
+      Fill in the form above to see a preview of your question...
+    </p>
+  </div>
+</section>
+
+<script>
+function updateCharCount(textarea) {
+  const charCount = document.getElementById('charCount');
+  const length = textarea.value.length;
+  charCount.textContent = `${length} character${length !== 1 ? 's' : ''}`;
+  
+  if (length > 200) {
+    charCount.style.color = '#ef4444';
+  } else if (length > 100) {
+    charCount.style.color = '#f59e0b';
+  } else {
+    charCount.style.color = '#94a3b8';
+  }
+  
+  // Update preview
+  updatePreview();
+}
+
+function updatePreview() {
+  const questionText = document.querySelector('textarea[name="question_text"]').value;
+  const optionA = document.querySelector('input[name="option_a"]').value;
+  const optionB = document.querySelector('input[name="option_b"]').value;
+  const optionC = document.querySelector('input[name="option_c"]').value;
+  const optionD = document.querySelector('input[name="option_d"]').value;
+  const correctOption = document.querySelector('select[name="correct_option"]').value;
+  
+  const previewDiv = document.getElementById('questionPreview');
+  
+  if (!questionText) {
+    previewDiv.innerHTML = `
+      <p style="color: #94a3b8; text-align: center; padding: 40px 20px; font-style: italic;">
+        Fill in the form above to see a preview of your question...
+      </p>
+    `;
+    return;
+  }
+  
+  previewDiv.innerHTML = `
+    <div style="padding: 20px; background: #f8fafc; border-radius: 12px; border: 2px solid #e2e8f0;">
+      <div style="font-weight: 600; font-size: 17px; margin-bottom: 20px; color: #1e293b; line-height: 1.5;">
+        ${questionText || '<em style="color: #94a3b8;">Question text will appear here...</em>'}
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        ${createOptionPreview('A', optionA, correctOption === 'A')}
+        ${createOptionPreview('B', optionB, correctOption === 'B')}
+        ${createOptionPreview('C', optionC, correctOption === 'C')}
+        ${createOptionPreview('D', optionD, correctOption === 'D')}
+      </div>
+      ${correctOption ? `
+        <div style="margin-top: 20px; padding: 12px 16px; background: rgba(16, 185, 129, 0.1); border-left: 4px solid #10b981; border-radius: 8px;">
+          <span style="color: #059669; font-weight: 600; font-size: 14px;">Correct Answer: Option ${correctOption}</span>
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+function createOptionPreview(letter, text, isCorrect) {
+  const colors = {
+    'A': '#6366f1',
+    'B': '#8b5cf6',
+    'C': '#ec4899',
+    'D': '#10b981'
+  };
+  
+  return `
+    <div style="padding: 14px 18px; border: 2px solid ${isCorrect ? '#10b981' : '#e2e8f0'}; border-radius: 10px; background: ${isCorrect ? 'rgba(16, 185, 129, 0.05)' : 'white'}; display: flex; align-items: center; gap: 12px;">
+      <div style="min-width: 32px; height: 32px; background: linear-gradient(135deg, ${colors[letter]} 0%, ${colors[letter]}dd 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 15px;">
+        ${letter}
+      </div>
+      <span style="flex: 1; color: ${text ? '#1e293b' : '#94a3b8'}; font-size: 15px;">
+        ${text || `<em>Option ${letter} will appear here...</em>`}
+      </span>
+      ${isCorrect ? '<span style="font-size: 14px; font-weight: 600; color: #059669;">Correct</span>' : ''}
+    </div>
+  `;
+}
+
+// Add event listeners for real-time preview
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.getElementById('addQuestionForm');
+  const inputs = form.querySelectorAll('input, textarea, select');
+  
+  inputs.forEach(input => {
+    input.addEventListener('input', updatePreview);
+    input.addEventListener('change', updatePreview);
+  });
+  
+  // Form validation
+  form.addEventListener('submit', function(e) {
+    const questionText = document.querySelector('textarea[name="question_text"]').value;
+    const optionA = document.querySelector('input[name="option_a"]').value;
+    const optionB = document.querySelector('input[name="option_b"]').value;
+    const optionC = document.querySelector('input[name="option_c"]').value;
+    const optionD = document.querySelector('input[name="option_d"]').value;
+    const correctOption = document.querySelector('select[name="correct_option"]').value;
+    
+    if (!questionText.trim() || !optionA.trim() || !optionB.trim() || !optionC.trim() || !optionD.trim() || !correctOption) {
+      e.preventDefault();
+      alert('Please fill in all required fields before submitting!');
+      return false;
+    }
+    
+    // Check if options are unique
+    const options = [optionA, optionB, optionC, optionD];
+    const uniqueOptions = new Set(options.map(o => o.trim().toLowerCase()));
+    
+    if (uniqueOptions.size !== options.length) {
+      e.preventDefault();
+      alert('All answer options must be different from each other!');
+      return false;
+    }
+    
+    // Confirm submission
+    const subjectSelect = document.querySelector('select[name="subject"]');
+    const subjectLabel = subjectSelect && subjectSelect.selectedOptions.length ? subjectSelect.selectedOptions[0].text : 'N/A';
+    const confirmed = confirm(`Ready to add this question?\n\nSubject: ${subjectLabel}\nQuestion: ${questionText.substring(0, 50)}${questionText.length > 50 ? '...' : ''}\nCorrect Answer: Option ${correctOption}`);
+    
+    if (!confirmed) {
+      e.preventDefault();
+      return false;
+    }
+  });
+
+  updatePreview();
+  const questionTextarea = document.querySelector('textarea[name="question_text"]');
+  if (questionTextarea) {
+    updateCharCount(questionTextarea);
+  }
+});
+</script>
+
+{% endblock %}

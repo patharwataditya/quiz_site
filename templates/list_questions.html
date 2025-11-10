@@ -1,0 +1,364 @@
+<!-- templates/list_questions.html -->
+{% extends "base.html" %}
+{% block title %}Questions List - Quizzer{% endblock %}
+{% block content %}
+
+<!-- Page Header -->
+<section class="card" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(59, 130, 246, 0.1) 100%); border: 2px solid rgba(99, 102, 241, 0.2); padding: 40px; text-align: center;">
+  <div style="display: inline-block; padding: 8px 20px; background: linear-gradient(135deg, #6366f1 0%, #3b82f6 100%); color: white; border-radius: 20px; font-size: 13px; font-weight: 600; margin-bottom: 16px;">
+    ADMIN PANEL
+  </div>
+  <h2 style="font-size: 32px; margin-bottom: 12px; color: #1e293b;">
+    Questions Library
+  </h2>
+  <p style="font-size: 16px; color: #64748b; margin-bottom: 0;">
+    Browse and manage all quiz questions in the system
+  </p>
+</section>
+
+<!-- Filter & Stats Bar -->
+<section class="card" style="padding: 24px;">
+  <div style="display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;">
+    
+    <!-- Filter Form -->
+    <form method="get" style="flex: 1; min-width: 280px;">
+      <label style="margin: 0;">
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: #1e293b; font-weight: 600; font-size: 14px;">
+          <span>Filter by Subject</span>
+        </div>
+        <select 
+          name="subject_id" 
+          onchange="this.form.submit()"
+          style="margin-top: 0; padding: 12px 16px; font-size: 15px; cursor: pointer; width: 100%; max-width: 400px;">
+          <option value="">All Subjects ({{ questions|length }} questions)</option>
+          {% for id, name in subjects.items %}
+            <option value="{{ id }}" {% if selected_subject_id == id %}selected{% endif %}>
+              {{ name }}
+            </option>
+          {% endfor %}
+        </select>
+      </label>
+    </form>
+
+    <!-- Quick Stats -->
+    <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+      <div style="text-align: center; padding: 12px 20px; background: rgba(99, 102, 241, 0.1); border-radius: 12px; border: 2px solid rgba(99, 102, 241, 0.2);">
+        <div style="font-size: 24px; font-weight: bold; color: #6366f1;">{{ questions|length }}</div>
+        <div style="font-size: 12px; color: #64748b; font-weight: 600;">Questions</div>
+      </div>
+      <div style="text-align: center; padding: 12px 20px; background: rgba(139, 92, 246, 0.1); border-radius: 12px; border: 2px solid rgba(139, 92, 246, 0.2);">
+        <div style="font-size: 24px; font-weight: bold; color: #8b5cf6;">{{ subjects|length }}</div>
+        <div style="font-size: 12px; color: #64748b; font-weight: 600;">Subjects</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Questions Display -->
+{% if questions %}
+  
+  <!-- Display Mode Toggle -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <span style="color: #64748b; font-size: 14px; font-weight: 600;">View as:</span>
+      <button onclick="setViewMode('cards')" id="cardViewBtn" class="view-btn" style="padding: 8px 16px; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
+        Card View
+      </button>
+      <button onclick="setViewMode('list')" id="listViewBtn" class="view-btn" style="padding: 8px 16px; background: #f1f5f9; color: #64748b; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
+        Table View
+      </button>
+    </div>
+    <a href="{% url 'add_question' %}" class="btn small" style="margin: 0; display: flex; align-items: center; gap: 8px;">
+      <span>Add New Question</span>
+    </a>
+  </div>
+
+  <!-- Card View (Default) -->
+  <div id="cardView" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(450px, 1fr)); gap: 20px;">
+    {% for q in questions %}
+      <div class="card" style="border-left: 4px solid #6366f1; position: relative; animation: fadeInUp 0.3s ease; animation-delay: calc({{ forloop.counter0 }} * 0.05s); opacity: 0; animation-fill-mode: forwards;">
+        
+        <!-- Question Number Badge -->
+        <div style="position: absolute; top: -12px; right: 20px; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: white; padding: 6px 16px; border-radius: 20px; font-weight: 700; font-size: 13px; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);">
+          #{{ forloop.counter }}
+        </div>
+
+        <!-- Question Text -->
+        <div style="margin-bottom: 20px; padding-top: 12px;">
+          <div style="font-size: 17px; font-weight: 600; color: #1e293b; line-height: 1.6; margin-bottom: 12px;">
+            {{ q.question_text }}
+          </div>
+          <div style="display: inline-block; padding: 4px 12px; background: rgba(99, 102, 241, 0.1); color: #6366f1; border-radius: 6px; font-size: 12px; font-weight: 600;">
+            Question ID: {{ q.question_id }}
+          </div>
+        </div>
+
+        <!-- Answer Options -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px;">
+          {% for opt in q.options %}
+            <div style="padding: 10px 12px; background: {% if opt.is_correct %}rgba(16, 185, 129, 0.1){% else %}#f8fafc{% endif %}; border: 2px solid {% if opt.is_correct %}#10b981{% else %}#e2e8f0{% endif %}; border-radius: 8px; font-size: 13px; display: flex; align-items: center; gap: 8px;">
+              <span style="display: inline-block; min-width: 24px; height: 24px; background: {% if opt.is_correct %}linear-gradient(135deg, #10b981 0%, #059669 100%){% else %}#e2e8f0{% endif %}; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: bold; color: {% if opt.is_correct %}white{% else %}#64748b{% endif %}; font-size: 12px; flex-shrink: 0;">
+                {{ opt.letter }}
+              </span>
+              <span style="flex: 1; color: {% if opt.is_correct %}#059669{% else %}#64748b{% endif %}; font-weight: {% if opt.is_correct %}600{% else %}400{% endif %}; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                {{ opt.text }}
+              </span>
+              {% if opt.is_correct %}
+                <span style="font-size: 12px; font-weight: 600; color: #059669;">Correct</span>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+
+        <!-- Correct Answer Badge -->
+        <div style="display: flex; align-items: center; justify-content: center; padding: 10px; background: linear-gradient(135deg, #10b981 0%, #059669 100%); border-radius: 8px;">
+          <span style="color: white; font-weight: 700; font-size: 14px;">
+            Correct Answer: Option {{ q.correct_option }}
+          </span>
+        </div>
+
+      </div>
+    {% endfor %}
+  </div>
+
+  <!-- List View (Hidden by default) -->
+  <div id="listView" style="display: none;">
+    <ol style="padding: 0; margin: 0; list-style: none; counter-reset: question-counter;">
+      {% for q in questions %}
+        <li class="card" style="margin-bottom: 20px; counter-increment: question-counter; position: relative; border-left: 4px solid #6366f1;">
+          
+          <!-- Question Number -->
+          <div style="position: absolute; top: -12px; left: 20px; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: white; padding: 6px 16px; border-radius: 20px; font-weight: 700; font-size: 13px; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);">
+            Question #{{ forloop.counter }}
+          </div>
+
+          <div style="padding-top: 12px;">
+            <!-- Question Text -->
+            <div style="font-weight: 600; font-size: 16px; color: #1e293b; margin-bottom: 16px; line-height: 1.6;">
+              {{ q.question_text }}
+            </div>
+
+            <!-- Options List -->
+            <div style="background: #f8fafc; padding: 16px; border-radius: 10px; margin-bottom: 12px;">
+              <ul style="list-style: none; padding: 0; margin: 0;">
+                {% for opt in q.options %}
+                  <li style="padding: 8px 0; display: flex; align-items: center; gap: 10px; border-bottom: {% if forloop.last %}none{% else %}1px solid #e2e8f0{% endif %}; color: {% if opt.is_correct %}#059669{% else %}#64748b{% endif %}; font-weight: {% if opt.is_correct %}600{% else %}400{% endif %};">
+                    <span style="display: inline-block; min-width: 28px; height: 28px; background: {% if opt.is_correct %}linear-gradient(135deg, #10b981 0%, #059669 100%){% else %}#e2e8f0{% endif %}; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: bold; color: {% if opt.is_correct %}white{% else %}#64748b{% endif %}; font-size: 14px; flex-shrink: 0;">
+                      {{ opt.letter }}
+                    </span>
+                    <span style="flex: 1;">{{ opt.text }}</span>
+                    {% if opt.is_correct %}
+                      <span style="font-size: 12px; font-weight: 600; color: #059669;">Correct</span>
+                    {% endif %}
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+
+            <!-- Correct Answer -->
+            <div style="display: inline-block; padding: 8px 16px; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border-radius: 8px; font-weight: 700; font-size: 13px;">
+              Correct Answer: {{ q.correct_option }}
+            </div>
+
+          </div>
+        </li>
+      {% endfor %}
+    </ol>
+  </div>
+
+{% else %}
+  
+  <!-- Empty State -->
+  <section class="card" style="text-align: center; padding: 80px 40px;">
+    <div style="font-size: 32px; margin-bottom: 24px; opacity: 0.3; font-weight: 700; letter-spacing: 4px;">QUESTIONS</div>
+    <h3 style="color: #64748b; margin-bottom: 16px; font-size: 26px;">
+      {% if selected_subject_id %}
+        No Questions in This Subject
+      {% else %}
+        No Questions Yet
+      {% endif %}
+    </h3>
+    <p style="color: #94a3b8; font-size: 16px; max-width: 500px; margin: 0 auto 32px; line-height: 1.8;">
+      {% if selected_subject_id %}
+        There are no questions available for the selected subject. Start adding questions to build your quiz!
+      {% else %}
+        The question library is empty. Create your first question to get started!
+      {% endif %}
+    </p>
+    <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+      {% if selected_subject_id %}
+        <a href="{% url 'add_question' %}" class="btn" style="font-size: 16px; padding: 14px 28px; display: flex; align-items: center; gap: 8px;">
+          <span>Add First Question</span>
+        </a>
+        <a href="{% url 'list_questions' %}" class="btn secondary" style="font-size: 16px; padding: 14px 28px; display: flex; align-items: center; gap: 8px;">
+          <span>View All Subjects</span>
+        </a>
+      {% else %}
+        <a href="{% url 'create_subject' %}" class="btn secondary" style="font-size: 16px; padding: 14px 28px; display: flex; align-items: center; gap: 8px;">
+          <span>Create Subject First</span>
+        </a>
+        <a href="{% url 'add_question' %}" class="btn" style="font-size: 16px; padding: 14px 28px; display: flex; align-items: center; gap: 8px;">
+          <span>Add Question</span>
+        </a>
+      {% endif %}
+    </div>
+  </section>
+
+{% endif %}
+
+<!-- Quick Actions -->
+{% if questions %}
+<section class="card" style="margin-top: 32px; text-align: center; padding: 48px 32px; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: white; border: none;">
+  <h3 style="color: white; font-size: 28px; margin-bottom: 16px;">Ready to Add More Questions?</h3>
+  <p style="font-size: 16px; margin-bottom: 32px; opacity: 0.95;">
+    Keep building your quiz library to provide more learning opportunities!
+  </p>
+  <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+    <a class="btn" href="{% url 'add_question' %}" style="background: white; color: #6366f1; box-shadow: 0 4px 12px rgba(0,0,0,0.2); font-size: 16px; padding: 14px 28px; display: flex; align-items: center; gap: 8px;">
+      <span>Add New Question</span>
+    </a>
+    <a class="btn" href="{% url 'create_subject' %}" style="background: rgba(255,255,255,0.2); color: white; box-shadow: 0 4px 12px rgba(0,0,0,0.2); font-size: 16px; padding: 14px 28px; border: 2px solid white; display: flex; align-items: center; gap: 8px;">
+      <span>Create Subject</span>
+    </a>
+  </div>
+</section>
+{% endif %}
+
+<style>
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.view-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.view-btn:active {
+  transform: translateY(0);
+}
+
+@media (max-width: 768px) {
+  #cardView {
+    grid-template-columns: 1fr !important;
+  }
+}
+</style>
+
+<script>
+let currentView = 'cards';
+
+function setViewMode(mode) {
+  currentView = mode;
+  const cardView = document.getElementById('cardView');
+  const listView = document.getElementById('listView');
+  const cardBtn = document.getElementById('cardViewBtn');
+  const listBtn = document.getElementById('listViewBtn');
+  
+  if (mode === 'cards') {
+    cardView.style.display = 'grid';
+    listView.style.display = 'none';
+    
+    // Update button styles
+    cardBtn.style.background = 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)';
+    cardBtn.style.color = 'white';
+    cardBtn.style.border = 'none';
+    
+    listBtn.style.background = '#f1f5f9';
+    listBtn.style.color = '#64748b';
+    listBtn.style.border = '2px solid #e2e8f0';
+    
+  } else {
+    cardView.style.display = 'none';
+    listView.style.display = 'block';
+    
+    // Update button styles
+    listBtn.style.background = 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)';
+    listBtn.style.color = 'white';
+    listBtn.style.border = 'none';
+    
+    cardBtn.style.background = '#f1f5f9';
+    cardBtn.style.color = '#64748b';
+    cardBtn.style.border = '2px solid #e2e8f0';
+  }
+  
+  // Save preference to localStorage
+  try {
+    localStorage.setItem('questionViewMode', mode);
+  } catch(e) {
+    // localStorage not available, ignore
+  }
+}
+
+// Load saved view preference
+document.addEventListener('DOMContentLoaded', function() {
+  try {
+    const savedMode = localStorage.getItem('questionViewMode');
+    if (savedMode) {
+      setViewMode(savedMode);
+    }
+  } catch(e) {
+    // localStorage not available, use default
+  }
+  
+  // Add smooth scroll to top button
+  let scrollTimeout;
+  window.addEventListener('scroll', function() {
+    clearTimeout(scrollTimeout);
+    scrollTimeout = setTimeout(function() {
+      if (window.scrollY > 500) {
+        showScrollTopButton();
+      } else {
+        hideScrollTopButton();
+      }
+    }, 100);
+  });
+});
+
+function showScrollTopButton() {
+  let btn = document.getElementById('scrollTopBtn');
+  if (!btn) {
+    btn = document.createElement('button');
+    btn.id = 'scrollTopBtn';
+    btn.innerHTML = 'Up';
+    btn.style.cssText = 'position: fixed; bottom: 30px; right: 30px; width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: white; border: none; font-size: 20px; cursor: pointer; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4); z-index: 1000; transition: all 0.3s ease; opacity: 0;';
+    btn.onclick = function() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    document.body.appendChild(btn);
+  }
+  setTimeout(() => btn.style.opacity = '1', 10);
+}
+
+function hideScrollTopButton() {
+  const btn = document.getElementById('scrollTopBtn');
+  if (btn) {
+    btn.style.opacity = '0';
+  }
+}
+
+// Add search functionality
+function searchQuestions(searchTerm) {
+  const questions = document.querySelectorAll('#cardView > div, #listView > ol > li');
+  searchTerm = searchTerm.toLowerCase();
+  
+  questions.forEach(question => {
+    const text = question.textContent.toLowerCase();
+    if (text.includes(searchTerm)) {
+      question.style.display = '';
+    } else {
+      question.style.display = 'none';
+    }
+  });
+}
+</script>
+
+{% endblock %}

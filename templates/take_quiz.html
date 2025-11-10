@@ -1,0 +1,182 @@
+<!-- templates/take_quiz.html -->
+{% extends "base.html" %}
+{% block title %}Quiz: {{ subject_name }} - Quizzer{% endblock %}
+{% block content %}
+
+<!-- Quiz Header -->
+<section class="card" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%); border: 2px solid rgba(99, 102, 241, 0.2); padding: 32px; text-align: center;">
+  <div style="display: inline-block; padding: 8px 20px; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: white; border-radius: 20px; font-size: 14px; font-weight: 600; margin-bottom: 16px;">
+    QUIZ IN PROGRESS
+  </div>
+  <h2 style="font-size: 32px; margin-bottom: 12px; color: #1e293b;">
+    {{ subject_name }}
+  </h2>
+  <p style="font-size: 16px; color: #64748b; margin-bottom: 20px;">
+    Answer all questions below and submit to see your score
+  </p>
+  <div style="display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; padding-top: 16px; border-top: 1px solid #e2e8f0;">
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <span style="color: #64748b; font-size: 14px;"><strong style="color: #1e293b;">{{ quiz_questions|length }}</strong> Questions</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <span style="color: #64748b; font-size: 14px;"><strong style="color: #1e293b;">Multiple Choice</strong></span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <span style="color: #64748b; font-size: 14px;"><strong style="color: #1e293b;">Select the best answer</strong></span>
+    </div>
+  </div>
+</section>
+
+<!-- Instructions Card -->
+<section class="card" style="border-left: 4px solid #3b82f6; background: #dbeafe; margin-bottom: 32px;">
+  <div style="display: flex; align-items: start; gap: 16px;">
+    <div style="font-size: 14px; font-weight: 700; color: #3b82f6; text-transform: uppercase;">Tips</div>
+    <div>
+      <h3 style="color: #1e40af; margin-bottom: 12px; font-size: 18px;">Quiz Instructions</h3>
+      <ul style="list-style: none; padding: 0; margin: 0;">
+        <li style="padding: 6px 0; color: #1e40af; display: flex; align-items: center; gap: 8px; border: none;">
+          <span style="font-weight: bold;">-</span>
+          <span>Read each question carefully before selecting your answer</span>
+        </li>
+        <li style="padding: 6px 0; color: #1e40af; display: flex; align-items: center; gap: 8px; border: none;">
+          <span style="font-weight: bold;">-</span>
+          <span>Select one option (A, B, C, or D) for each question</span>
+        </li>
+        <li style="padding: 6px 0; color: #1e40af; display: flex; align-items: center; gap: 8px; border: none;">
+          <span style="font-weight: bold;">-</span>
+          <span>You must answer all questions before submitting</span>
+        </li>
+        <li style="padding: 6px 0; color: #1e40af; display: flex; align-items: center; gap: 8px; border: none;">
+          <span style="font-weight: bold;">-</span>
+          <span>Click "Submit Quiz" when you're done to see your results</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Quiz Form -->
+<form method="post" id="quizForm">
+  {% csrf_token %}
+  <div style="margin-bottom: 32px;">
+    {% for q in quiz_questions %}
+      <div class="quiz-item" style="animation-delay: calc({{ forloop.counter0 }} * 0.05s);">
+        <!-- Question Number Badge -->
+        <div style="display: flex; align-items: start; gap: 16px; margin-bottom: 20px;">
+          <div style="min-width: 44px; height: 44px; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 18px; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);">
+            {{ forloop.counter }}
+          </div>
+          <div style="flex: 1;">
+            <div class="qtext" style="font-size: 18px; line-height: 1.6;">
+              {{ q.question_text }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Answer Options -->
+        <div class="options" style="padding-left: 60px;">
+          {% for opt in q.options %}
+            <label class="radio" style="position: relative; cursor: pointer;">
+              <input type="radio" name="q_{{ q.question_id }}" value="{{ opt.letter }}" required 
+                     style="cursor: pointer;" 
+                     onchange="this.closest('.quiz-item').style.borderColor='#10b981'; this.closest('.quiz-item').style.background='rgba(16, 185, 129, 0.03)';">
+              <span style="display: flex; align-items: center; gap: 12px;">
+                <span style="display: inline-block; min-width: 32px; height: 32px; background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #6366f1; font-size: 15px;">
+                  {{ opt.letter }}
+                </span>
+                <span style="flex: 1;">{{ opt.text }}</span>
+              </span>
+            </label>
+          {% endfor %}
+        </div>
+
+        <!-- Progress Indicator -->
+        <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #e2e8f0; text-align: right;">
+          <span style="font-size: 13px; color: #94a3b8; font-weight: 500;">
+            Question {{ forloop.counter }} of {{ quiz_questions|length }}
+          </span>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <!-- Submit Section -->
+  <section class="card" style="position: sticky; bottom: 20px; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: white; border: none; box-shadow: 0 10px 40px rgba(99, 102, 241, 0.4); z-index: 50;">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px;">
+      <div>
+        <h3 style="color: white; margin-bottom: 8px; font-size: 20px;">Ready to Submit?</h3>
+        <p style="margin: 0; opacity: 0.95; font-size: 14px;">
+          Make sure you've answered all <strong>{{ quiz_questions|length }} questions</strong> before submitting
+        </p>
+      </div>
+      <button class="btn" type="submit" 
+              style="background: white; color: #6366f1; box-shadow: 0 4px 12px rgba(0,0,0,0.2); font-size: 16px; padding: 14px 32px; display: flex; align-items: center; gap: 10px; margin: 0;">
+        <span>Submit Quiz</span>
+      </button>
+    </div>
+  </section>
+</form>
+
+<!-- Progress Bar (Optional Enhancement) -->
+<div style="position: fixed; top: 0; left: 0; width: 100%; height: 4px; background: rgba(226, 232, 240, 0.5); z-index: 200;">
+  <div id="progressBar" style="height: 100%; width: 0%; background: linear-gradient(90deg, #6366f1 0%, #8b5cf6 100%); transition: width 0.3s ease;"></div>
+</div>
+
+<script>
+// Progress tracking
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.getElementById('quizForm');
+  const totalQuestions = {{ quiz_questions|length }};
+  const progressBar = document.getElementById('progressBar');
+  
+  function updateProgress() {
+    const answeredQuestions = form.querySelectorAll('input[type="radio"]:checked').length;
+    const progress = (answeredQuestions / totalQuestions) * 100;
+    progressBar.style.width = progress + '%';
+    
+    // Optional: Update submit button state
+    const submitBtn = form.querySelector('button[type="submit"]');
+    if (answeredQuestions === totalQuestions) {
+      submitBtn.style.animation = 'pulse 1.5s infinite';
+    }
+  }
+  
+  // Listen for radio button changes
+  form.querySelectorAll('input[type="radio"]').forEach(radio => {
+    radio.addEventListener('change', updateProgress);
+  });
+  
+  // Form validation
+  form.addEventListener('submit', function(e) {
+    const answeredQuestions = form.querySelectorAll('input[type="radio"]:checked').length;
+    if (answeredQuestions < totalQuestions) {
+      e.preventDefault();
+      alert('Please answer all questions before submitting!');
+      
+      // Scroll to first unanswered question
+      const firstUnanswered = Array.from(document.querySelectorAll('.quiz-item')).find(item => {
+        return !item.querySelector('input[type="radio"]:checked');
+      });
+      if (firstUnanswered) {
+        firstUnanswered.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        firstUnanswered.style.border = '2px solid #ef4444';
+        setTimeout(() => {
+          firstUnanswered.style.border = '';
+        }, 2000);
+      }
+    }
+  });
+});
+
+// Add pulse animation
+const style = document.createElement('style');
+style.textContent = `
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+`;
+document.head.appendChild(style);
+</script>
+
+{% endblock %}

@@ -1,0 +1,171 @@
+<!-- templates/student_login.html -->
+{% extends "base.html" %}
+{% block title %}Student Login - Quizzer{% endblock %}
+{% block content %}
+
+<!-- Login Container -->
+<div style="min-height: 70vh; display: flex; align-items: center; justify-content: center; padding: 40px 20px;">
+  <div style="width: 100%; max-width: 480px;">
+    
+    <!-- Login Card -->
+    <section class="card" style="padding: 48px 40px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15); border: 2px solid rgba(99, 102, 241, 0.1);">
+      
+      <!-- Header -->
+      <div style="text-align: center; margin-bottom: 40px;">
+        <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; box-shadow: 0 8px 24px rgba(99, 102, 241, 0.3);">
+          <span style="font-size: 24px; color: white; font-weight: 700; letter-spacing: 1px;">ST</span>
+        </div>
+        <h2 style="font-size: 28px; margin-bottom: 8px; color: #1e293b;">Student Login</h2>
+        <p style="color: #64748b; font-size: 15px; margin: 0;">
+          Welcome back! Please enter your credentials
+        </p>
+      </div>
+
+      <!-- Login Form -->
+      <form method="post" style="margin-bottom: 0;">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="flash danger" style="margin-bottom: 20px;">
+            {{ form.non_field_errors|join:" " }}
+          </div>
+        {% endif %}
+        
+        <!-- Username Field -->
+        <label style="margin-bottom: 24px;">
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: #1e293b; font-weight: 600; font-size: 14px;">
+            <span>Username</span>
+          </div>
+          <input 
+            type="text" 
+            name="username" 
+            required 
+            placeholder="Enter your username"
+            value="{{ form.username.value|default_if_none:'' }}"
+            style="margin-top: 0; font-size: 15px; padding: 14px 16px; transition: all 0.3s ease;"
+            onfocus="this.style.borderColor='#6366f1'; this.style.boxShadow='0 0 0 3px rgba(99, 102, 241, 0.1)'"
+            onblur="this.style.borderColor='#e2e8f0'; this.style.boxShadow='none'">
+          {% if form.username.errors %}
+            <div style="color: #dc2626; font-size: 12px; margin-top: 6px;">
+              {{ form.username.errors|join:', ' }}
+            </div>
+          {% endif %}
+        </label>
+
+        <!-- Password Field -->
+        <label style="margin-bottom: 32px;">
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: #1e293b; font-weight: 600; font-size: 14px;">
+            <span>Password</span>
+          </div>
+          <div style="position: relative;">
+            <input 
+              type="password" 
+              name="password" 
+              id="password"
+              required 
+              placeholder="Enter your password"
+              style="margin-top: 0; font-size: 15px; padding: 14px 16px; padding-right: 50px; transition: all 0.3s ease;"
+              onfocus="this.style.borderColor='#6366f1'; this.style.boxShadow='0 0 0 3px rgba(99, 102, 241, 0.1)'"
+              onblur="this.style.borderColor='#e2e8f0'; this.style.boxShadow='none'">
+            <button 
+              type="button"
+              onclick="togglePassword()"
+              style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 20px; padding: 4px 8px; opacity: 0.6; transition: opacity 0.3s;"
+              onmouseover="this.style.opacity='1'"
+              onmouseout="this.style.opacity='0.6'">
+              <span id="eyeIcon">Show</span>
+            </button>
+          </div>
+          {% if form.password.errors %}
+            <div style="color: #dc2626; font-size: 12px; margin-top: 6px;">
+              {{ form.password.errors|join:', ' }}
+            </div>
+          {% endif %}
+        </label>
+
+        <!-- Remember Me & Forgot Password -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; flex-wrap: wrap; gap: 12px;">
+          <label style="display: flex; align-items: center; gap: 8px; margin: 0; cursor: pointer;">
+            <input type="checkbox" name="remember" style="width: auto; cursor: pointer; accent-color: #6366f1;">
+            <span style="font-size: 14px; color: #64748b;">Remember me</span>
+          </label>
+          <a href="#" style="font-size: 14px; color: #6366f1; font-weight: 500; text-decoration: none;">
+            Forgot password?
+          </a>
+        </div>
+
+        <!-- Submit Button -->
+        <button 
+          class="btn" 
+          type="submit" 
+          style="width: 100%; padding: 16px; font-size: 16px; font-weight: 700; margin: 0; display: flex; align-items: center; justify-content: center; gap: 10px; letter-spacing: 0.5px;">
+          <span>Login to Dashboard</span>
+        </button>
+      </form>
+
+      <!-- Divider -->
+      <div style="position: relative; margin: 32px 0; text-align: center;">
+        <div style="position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: #e2e8f0;"></div>
+        <span style="position: relative; background: white; padding: 0 16px; color: #94a3b8; font-size: 13px; font-weight: 500;">
+          Don't have an account?
+        </span>
+      </div>
+
+      <!-- Register Link -->
+      <a 
+        href="{% url 'student_register' %}" 
+        class="btn secondary" 
+        style="width: 100%; padding: 16px; font-size: 16px; font-weight: 700; margin: 0; display: flex; align-items: center; justify-content: center; gap: 10px; letter-spacing: 0.5px; text-align: center;">
+        <span>Create New Account</span>
+      </a>
+
+    </section>
+
+    <!-- Additional Info -->
+    <div style="text-align: center; margin-top: 24px; padding: 20px; background: rgba(99, 102, 241, 0.05); border-radius: 12px; border: 1px solid rgba(99, 102, 241, 0.1);">
+      <p style="margin: 0; color: #64748b; font-size: 14px; line-height: 1.6;">
+        <span style="font-size: 14px; font-weight: 600; color: #6366f1;">New to Quizzer?</span><br>
+        Register for free to access unlimited quizzes and track your progress!
+      </p>
+    </div>
+
+    <!-- Back to Home -->
+    <div style="text-align: center; margin-top: 20px;">
+      <a href="{% url 'index' %}" style="color: #6366f1; font-size: 14px; font-weight: 500; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+        <span>Back to Home</span>
+      </a>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function togglePassword() {
+  const passwordField = document.getElementById('password');
+  const eyeIcon = document.getElementById('eyeIcon');
+  
+  if (passwordField.type === 'password') {
+    passwordField.type = 'text';
+    eyeIcon.textContent = 'Hide';
+  } else {
+    passwordField.type = 'password';
+    eyeIcon.textContent = 'Show';
+  }
+}
+
+// Add enter key support
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.querySelector('form');
+  const inputs = form.querySelectorAll('input');
+  
+  inputs.forEach((input, index) => {
+    input.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter' && index < inputs.length - 1) {
+        e.preventDefault();
+        inputs[index + 1].focus();
+      }
+    });
+  });
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,50 @@
+<!-- templates/base.html -->
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Quizzer - Master Your Knowledge{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'style.css' %}">
+  <meta name="description" content="Interactive quiz platform for students and educators">
+</head>
+<body>
+<header>
+  <div class="header-content">
+    <h1><a href="{% url 'index' %}">Quizzer</a></h1>
+    <nav>
+      <a href="{% url 'index' %}">Home</a>
+      <a href="{% url 'scoreboard' %}">Scoreboard</a>
+      {% if admin_username %}
+        <a href="{% url 'admin_dashboard' %}">Admin</a>
+        <a href="{% url 'admin_logout' %}" class="btn small secondary">Logout (Admin)</a>
+      {% else %}
+        <a href="{% url 'admin_login' %}">Admin Login</a>
+      {% endif %}
+      {% if student_username %}
+        <a href="{% url 'student_dashboard' %}">Dashboard</a>
+        <a href="{% url 'student_logout' %}" class="btn small secondary">Logout</a>
+      {% else %}
+        <a href="{% url 'student_login' %}">Login</a>
+        <a href="{% url 'student_register' %}" class="btn small">Register</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+
+<main>
+  {% if messages %}
+    <div class="flash-container">
+      {% for message in messages %}
+        <div class="flash {{ message.tags }}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+
+</body>
+</html>

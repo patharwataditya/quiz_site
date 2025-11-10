@@ -1,0 +1,177 @@
+<!-- templates/admin_dashboard.html -->
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - Quizzer{% endblock %}
+{% block content %}
+
+<!-- Welcome Header -->
+<section class="card" style="background: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(236, 72, 153, 0.1) 100%); border: 2px solid rgba(139, 92, 246, 0.2); padding: 40px; text-align: center;">
+  <h2 style="font-size: 36px; margin-bottom: 12px;">
+    Admin Dashboard
+  </h2>
+  <p style="font-size: 18px; color: #64748b; margin-bottom: 0;">
+    Manage subjects, questions, and monitor student performance
+  </p>
+</section>
+
+<!-- Quick Stats -->
+<section style="margin: 32px 0 24px;">
+  <h3 style="font-size: 24px; margin-bottom: 24px; color: #1e293b; text-align: center;">Platform Overview</h3>
+</section>
+
+<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 32px;">
+  <!-- Total Subjects -->
+  <div class="card" style="text-align: center; border-top: 4px solid #6366f1; padding: 32px 24px;">
+    <div style="width: 70px; height: 70px; background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3); color: white; font-weight: 700; font-size: 22px; letter-spacing: 1px;">
+      SUB
+    </div>
+    <div style="font-size: 42px; font-weight: bold; color: #6366f1; margin-bottom: 8px;">
+      {{ subjects|length }}
+    </div>
+    <div style="color: #64748b; font-size: 16px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">
+      Total Subjects
+    </div>
+  </div>
+
+  <!-- Total Questions -->
+  <div class="card" style="text-align: center; border-top: 4px solid #8b5cf6; padding: 32px 24px;">
+    <div style="width: 70px; height: 70px; background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3); color: white; font-weight: 700; font-size: 22px;">
+      QNS
+    </div>
+    <div style="font-size: 42px; font-weight: bold; color: #8b5cf6; margin-bottom: 8px;">
+      {{ total_questions }}
+    </div>
+    <div style="color: #64748b; font-size: 16px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">
+      Total Questions
+    </div>
+  </div>
+
+  <!-- Registered Students -->
+  <div class="card" style="text-align: center; border-top: 4px solid #ec4899; padding: 32px 24px;">
+    <div style="width: 70px; height: 70px; background: linear-gradient(135deg, #ec4899 0%, #db2777 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; box-shadow: 0 4px 12px rgba(236, 72, 153, 0.3); color: white; font-weight: 700; font-size: 22px;">
+      STU
+    </div>
+    <div style="font-size: 42px; font-weight: bold; color: #ec4899; margin-bottom: 8px;">
+      {{ total_students }}
+    </div>
+    <div style="color: #64748b; font-size: 16px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">
+      Registered Students
+    </div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<section class="card" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(59, 130, 246, 0.1) 100%); border: 2px solid rgba(16, 185, 129, 0.2);">
+  <h3 style="margin-bottom: 24px; color: #1e293b; display: flex; align-items: center; gap: 10px;">
+    Quick Actions
+  </h3>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
+    <a class="btn" href="{% url 'create_subject' %}" style="display: flex; align-items: center; justify-content: center; gap: 10px; padding: 16px 24px; font-size: 16px; margin: 0;">
+      <span>Create Subject</span>
+    </a>
+    <a class="btn" href="{% url 'add_question' %}" style="display: flex; align-items: center; justify-content: center; gap: 10px; padding: 16px 24px; font-size: 16px; margin: 0; background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);">
+      <span>Add Question</span>
+    </a>
+    <a class="btn" href="{% url 'list_questions' %}" style="display: flex; align-items: center; justify-content: center; gap: 10px; padding: 16px 24px; font-size: 16px; margin: 0; background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+      <span>View Questions</span>
+    </a>
+  </div>
+</section>
+
+<!-- Subjects List -->
+<section class="card" style="margin-top: 32px;">
+  <h3 style="margin-bottom: 24px; color: #1e293b; display: flex; align-items: center; gap: 10px; justify-content: space-between; flex-wrap: wrap;">
+    <span style="display: flex; align-items: center; gap: 10px;">
+      <span>All Subjects</span>
+    </span>
+    <a href="{% url 'create_subject' %}" class="btn small" style="margin: 0;">
+      Add New
+    </a>
+  </h3>
+  
+  {% if subjects %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;">
+      {% for s in subjects %}
+        <div style="padding: 20px; background: #f1f5f9; border-radius: 12px; border-left: 4px solid #6366f1; transition: all 0.3s ease; cursor: pointer;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);">
+          <span style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: #6366f1;">SUB</span>
+              </div>
+              <div>
+                <div style="font-weight: 700; font-size: 16px; color: #1e293b; margin-bottom: 2px;">
+                  {{ s.subject_name }}
+                </div>
+                <div style="font-size: 12px; color: #64748b; font-weight: 500;">
+                  ID: {{ s.subject_id }}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: white; border-radius: 6px; margin-top: 12px;">
+            <span style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: #8b5cf6;">QZ</span>
+            <span style="font-size: 13px; color: #64748b;">Active Subject</span>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div style="text-align: center; padding: 60px 20px;">
+    <div style="font-size: 48px; margin-bottom: 20px; opacity: 0.3; font-weight: 700; letter-spacing: 2px;">SUB</div>
+      <h3 style="color: #64748b; margin-bottom: 16px; font-size: 24px;">No Subjects Created Yet</h3>
+      <p style="color: #94a3b8; font-size: 16px; max-width: 500px; margin: 0 auto 24px;">
+        Start by creating your first subject to organize your quiz questions.
+      </p>
+      <a class="btn" href="{% url 'create_subject' %}" style="font-size: 16px; padding: 14px 28px;">
+        Create First Subject
+      </a>
+    </div>
+  {% endif %}
+</section>
+
+<!-- Management Tips -->
+<section class="card" style="margin-top: 32px; background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(99, 102, 241, 0.1) 100%); border: 2px solid rgba(59, 130, 246, 0.2);">
+  <h3 style="margin-bottom: 20px; color: #1e293b; display: flex; align-items: center; gap: 10px;">
+    Admin Tips
+  </h3>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+    <div style="display: flex; align-items: start; gap: 14px;">
+      <div style="min-width: 36px; height: 36px; background: #3b82f6; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 16px;">1</div>
+      <div>
+        <strong style="color: #1e293b; display: block; margin-bottom: 6px;">Organize by Subject</strong>
+        <p style="margin: 0; color: #64748b; font-size: 14px; line-height: 1.6;">Create logical subject categories to help students navigate quizzes easily.</p>
+      </div>
+    </div>
+    <div style="display: flex; align-items: start; gap: 14px;">
+      <div style="min-width: 36px; height: 36px; background: #8b5cf6; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 16px;">2</div>
+      <div>
+        <strong style="color: #1e293b; display: block; margin-bottom: 6px;">Add Quality Questions</strong>
+        <p style="margin: 0; color: #64748b; font-size: 14px; line-height: 1.6;">Write clear, unambiguous questions with one correct answer for best results.</p>
+      </div>
+    </div>
+    <div style="display: flex; align-items: start; gap: 14px;">
+      <div style="min-width: 36px; height: 36px; background: #ec4899; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 16px;">3</div>
+      <div>
+        <strong style="color: #1e293b; display: block; margin-bottom: 6px;">Monitor Progress</strong>
+        <p style="margin: 0; color: #64748b; font-size: 14px; line-height: 1.6;">Check the scoreboard regularly to track student performance and engagement.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Call to Action -->
+<section class="card" style="text-align: center; margin-top: 32px; padding: 48px 32px; background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%); color: white; border: none;">
+  <h3 style="color: white; font-size: 28px; margin-bottom: 16px;">Ready to Create Content?</h3>
+  <p style="font-size: 16px; margin-bottom: 32px; opacity: 0.95;">
+    Build engaging quizzes and help students learn effectively!
+  </p>
+  <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+    <a class="btn" href="{% url 'add_question' %}" style="background: white; color: #8b5cf6; box-shadow: 0 4px 12px rgba(0,0,0,0.2); font-size: 16px; padding: 14px 28px;">
+      Add Question
+    </a>
+    <a class="btn" href="{% url 'list_questions' %}" style="background: rgba(255,255,255,0.2); color: white; box-shadow: 0 4px 12px rgba(0,0,0,0.2); font-size: 16px; padding: 14px 28px; border: 2px solid white;">
+      View All Questions
+    </a>
+  </div>
+</section>
+
+{% endblock %}
